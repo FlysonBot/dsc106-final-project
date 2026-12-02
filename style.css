@@ -3,7 +3,7 @@
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
-    'Segoe UI',
+    "Segoe UI",
     sans-serif;
   color: #1c343d;
   background: #f4f6f3;
@@ -106,7 +106,7 @@ p {
   margin: 18px 0;
 }
 
-input[type='range'] {
+input[type="range"] {
   flex: 1;
   min-width: 60px;
   accent-color: #236a66;
@@ -201,104 +201,6 @@ svg {
   color: #1c343d;
 }
 
-/* ---------- Section 03: then and now ---------- */
-.toggle {
-  display: flex;
-}
-
-.toggle button {
-  min-width: 0;
-  border-radius: 0;
-  margin-left: -1px;
-  background: white;
-  color: #1c343d;
-}
-
-.toggle button:first-child {
-  border-radius: 6px 0 0 6px;
-  margin-left: 0;
-}
-
-.toggle button:last-child {
-  border-radius: 0 6px 6px 0;
-}
-
-.toggle button[aria-pressed='true'] {
-  background: #236a66;
-  color: white;
-}
-
-.summary {
-  font-weight: 650;
-}
-
-.change-grid path {
-  display: none;
-}
-
-.change-grid line {
-  stroke: #e3e9e5;
-}
-
-.change-grid text {
-  font-size: 11px;
-  fill: #53666c;
-}
-
-.change-row {
-  cursor: pointer;
-}
-
-.change-hit {
-  fill: transparent;
-}
-
-.change-row:hover .change-hit,
-.change-row.selected .change-hit {
-  fill: #eef3f1;
-}
-
-.change-name {
-  font-size: 11px;
-  fill: #53666c;
-}
-
-.change-row.selected .change-name {
-  font-weight: 700;
-  fill: #1c343d;
-}
-
-.change-bar {
-  fill: #b16b29;
-}
-
-.change-bar.less {
-  fill: #236a66;
-}
-
-/* Gap bars use the same green (wider) and purple (narrower) as the map */
-.change-bar.gap-measure {
-  fill: #427d4c;
-}
-
-.change-bar.gap-measure.less {
-  fill: #9459ae;
-}
-
-.change-row.selected .change-bar {
-  stroke: #172e38;
-  stroke-width: 1.5;
-}
-
-.change-zero {
-  stroke: #1c343d;
-}
-
-.change-direction {
-  font-size: 12px;
-  fill: #53666c;
-}
-
 .era-band {
   fill: #b16b29;
   opacity: 0.08;
@@ -373,8 +275,38 @@ footer {
     gap: 7px;
     font-size: 12px;
   }
-  .toggle button {
-    padding: 7px 8px;
-    font-size: 13px;
-  }
+}
+
+.measure-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+.mode-note {
+  background: #e3eeea;
+  border-left: 4px solid #236a66;
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.trend-key {
+  color: #8a5220;
+  font-size: 14px;
+}
+.line-key {
+  display: inline-block;
+  width: 28px;
+  border-top: 3px solid #b16b29;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.summary {
+  font-weight: 650;
+}
+.era-label {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
