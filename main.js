@@ -32,6 +32,21 @@ const labels = {
   cold: "Coldest month",
 };
 
+// One sentence under the map controls saying exactly what the map shows
+function mapCaption(year) {
+  if (view === "gap") {
+    if (measure === "gap") {
+      return `Each state's annual gap in ${year}, calculated as the mean temperature of its hottest month minus the mean temperature of its coldest month.`;
+    }
+    return `The mean temperature of each state's ${measure === "hot" ? "hottest" : "coldest"} month in ${year}.`;
+  }
+  if (measure === "gap") {
+    return `How much each state's annual gap in ${year} differs from its average gap in 1850–1879. Green means a wider gap than that average, purple a narrower one.`;
+  }
+  const which = measure === "hot" ? "hottest" : "coldest";
+  return `How much warmer or cooler each state's ${which} month was in ${year} than its average ${which} month in 1850–1879.`;
+}
+
 function formatChange(change) {
   const rounded = Number(change.toFixed(1)) || 0;
   return (rounded > 0 ? "+" : "") + rounded.toFixed(1) + "°C";
@@ -362,6 +377,7 @@ async function start() {
   function update() {
     tooltip.hidden = true;
     document.querySelector("#year-label").textContent = year;
+    document.querySelector("#map-caption").textContent = mapCaption(year);
     slider.value = year;
     shapes
       .attr("fill", (d) =>
@@ -471,7 +487,7 @@ async function start() {
       `${labels[measure]} across U.S. states; ${view === "change" ? "difference from each state’s 1850–1879 average" : "actual values"}`,
     );
     mapNote.textContent =
-      "The color scale stays fixed across all years for this measure and display mode. Alaska and Hawaii appear as insets. " +
+      "Click a state to see its history in “02 / Follow one state”. The color scale stays fixed across all years for this measure and display mode. Alaska and Hawaii appear as insets. " +
       (view === "change"
         ? "Each year is compared with that state’s 1850–1879 average. Purple means below that average; green means above it. The full 1850–2014 timeline is still shown."
         : "Darker color means a larger value, not faster warming.");

@@ -32,17 +32,35 @@
           </div>
           <output id="year-label" for="year">2014</output>
         </div>
-        <p class="definition">
-          <strong>Annual gap</strong> = hottest monthly mean − coldest monthly
-          mean
-        </p>
-        <p>
-          Move the slider to change years. Select a state on the map or in the
-          menu to explore its history.
-        </p>
+        <p id="map-caption" class="map-caption" aria-live="polite"></p>
+        <div class="map-options">
+          <label for="measure">Show</label>
+          <select id="measure" disabled>
+            <option value="gap">Annual gap</option>
+            <option value="hot">Hottest month</option>
+            <option value="cold">Coldest month</option>
+          </select>
+          <fieldset class="view-toggle">
+            <legend>as</legend>
+            <label
+              ><input type="radio" name="view" value="gap" checked disabled />
+              Actual value</label
+            ><label
+              ><input type="radio" name="view" value="change" disabled />
+              Difference from 1850–1879 average</label
+            >
+          </fieldset>
+        </div>
+        <svg
+          id="map"
+          viewBox="0 0 960 600"
+          role="img"
+          aria-label="Map showing the annual temperature gap in each U.S. state"
+        ></svg>
+        <div id="legend" aria-label="Color legend"></div>
         <div class="controls">
-          <button id="play" disabled>Play</button><label for="year">Year</label
-          ><span>1850</span
+          <button id="play" disabled>Play</button
+          ><label for="year">Year</label><span>1850</span
           ><input
             id="year"
             type="range"
@@ -53,32 +71,6 @@
             disabled
           /><span>2014</span>
         </div>
-        <div class="measure-control">
-          <label for="measure">Measure (updates both graphs)</label>
-          <select id="measure" disabled>
-            <option value="gap">Annual gap</option>
-            <option value="hot">Hottest month</option>
-            <option value="cold">Coldest month</option>
-          </select>
-        </div>
-        <fieldset class="view-toggle">
-          <legend>Show</legend>
-          <label
-            ><input type="radio" name="view" value="gap" checked disabled />
-            Actual value</label
-          >
-          <label
-            ><input type="radio" name="view" value="change" disabled />
-            Difference from 1850–1879 average</label
-          >
-        </fieldset>
-        <svg
-          id="map"
-          viewBox="0 0 960 600"
-          role="img"
-          aria-label="Map showing the annual temperature gap in each U.S. state"
-        ></svg>
-        <div id="legend" aria-label="Color legend"></div>
         <p class="note" id="map-note">
           The color scale stays fixed across all years. Alaska and Hawaii appear
           as insets. Darker color means a larger gap, not faster warming.
@@ -115,6 +107,7 @@
         </p>
         <p id="period-summary" class="summary"></p>
         <p class="note">
+          This chart follows the measure and view chosen above the map.
           Shaded bands mark those two periods. The dark marker marks the
           selected year. Each point represents one year; the line is not
           smoothed. Year-to-year variation is not the same as a long-term trend.
