@@ -115,6 +115,17 @@ async function start() {
     }
   }
 
+  // Long-term change for every state and measure:
+  // 1985–2014 average minus 1850–1879 average
+  const longTerm = {};
+  for (const state in annual) {
+    longTerm[state] = {};
+    for (const key of ["gap", "hot", "cold"]) {
+      longTerm[state][key] =
+        average(state, key, 1985, 2014) - baselines[state][key];
+    }
+  }
+
   // Value shown on the map: the 30-year average ending in currentYear
   function displayedValue(state, currentYear) {
     const actual = average(state, measure, currentYear - WINDOW + 1, currentYear);
@@ -140,6 +151,9 @@ async function start() {
 
   let lower;
   let upper;
+  // Color limits can be tighter than the chart's y-axis limits (see setView)
+  let colorLower;
+  let colorUpper;
   let currentColor;
   const stateFeatures = topojson.feature(
     geography,
@@ -202,6 +216,84 @@ async function start() {
       tooltip.hidden = true;
     });
 
+  // Annotation layer: labels the two states whose 30-year averages moved the
+  // most in each direction for the measure being shown
+  const names = {};
+  const centers = {};
+  for (const feature of states) {
+    const abbr = abbreviations[feature.properties.name];
+    names[abbr] = feature.properties.name;
+    centers[abbr] = path.centroid(feature);
+  }
+  const callouts = map.append("g").attr("class", "callouts");
+
+  function extremes() {
+    const ranked = Object.keys(longTerm).sort(
+      (a, b) => longTerm[a][measure] - longTerm[b][measure],
+    );
+    return [ranked[0], ranked[ranked.length - 1]];
+  }
+
+  function drawFindings() {
+    const [low, high] = extremes();
+    const all = Object.keys(longTerm);
+    const rose = all.filter((state) => longTerm[state][measure] > 0).length;
+    const noun = {
+      gap: "annual gap",
+      hot: "hottest month",
+      cold: "coldest month",
+    }[measure];
+    const up = measure === "gap" ? "widened" : "warmed";
+    const down = measure === "gap" ? "narrowed" : "cooled";
+
+    callouts
+      .selectAll("g")
+      .data([low, high])
+      .join((enter) => {
+        const group = enter.append("g");
+        group.append("circle").attr("r", 4);
+        group.append("rect");
+        group.append("text").attr("class", "label");
+        return group;
+      })
+      .attr("transform", (d) => `translate(${centers[d]})`)
+      .each(function (d) {
+        // Keep labels inside the 960-wide map
+        const flip = centers[d][0] > 760;
+        d3.select(this)
+          .selectAll("text")
+          .attr("x", flip ? -9 : 9)
+          .attr("y", 4)
+          .attr("text-anchor", flip ? "end" : "start")
+          .text(`${names[d]} ${formatChange(longTerm[d][measure])} long-term`);
+        // Same white tag as the story map labels (fitTag is in story.js)
+        fitTag(d3.select(this));
+      });
+
+    const finding = document.querySelector("#finding");
+    finding.replaceChildren();
+    const lead = document.createElement("strong");
+    lead.textContent = `Then vs. now: the ${noun} ${rose >= all.length / 2 ? up : down} in ${rose >= all.length / 2 ? rose : all.length - rose} of ${all.length} states.`;
+    finding.append(
+      lead,
+      " Comparing each state's 1985–2014 average with its 1850–1879 average, the two extremes were ",
+    );
+    [high, low].forEach((state, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${names[state]} (${formatChange(longTerm[state][measure])})`;
+      button.addEventListener("click", () => {
+        selectedState = state;
+        menu.value = state;
+        update();
+      });
+      finding.append(button, i === 0 ? " and " : ".");
+    });
+    finding.append(
+      " Both are labeled on the map; select one to follow it below.",
+    );
+  }
+
   const legend = d3
     .select("#legend")
     .append("svg")
@@ -260,8 +352,9 @@ async function start() {
   const legendAxis = legend.append("g").attr("transform", "translate(0,42)");
 
   function drawLegend() {
-    const min = lower;
-    const max = upper;
+    const min = colorLower;
+    const max = colorUpper;
+    const clamped = view === "change" && colorUpper < upper;
 
     if (view === "gap") {
       endText.text((d, i) =>
@@ -296,7 +389,16 @@ async function start() {
       d3
         .axisBottom(legendScale)
         .ticks(5)
-        .tickFormat((d) => (view === "change" && d > 0 ? "+" : "") + d + "°C"),
+        .tickValues(
+          clamped ? [min, min / 2, 0, max / 2, max] : null,
+        )
+        .tickFormat(
+          (d) =>
+            (clamped && d === min ? "≤ " : clamped && d === max ? "≥ " : "") +
+            (view === "change" && d > 0 ? "+" : "") +
+            d +
+            "°C",
+        ),
     );
   }
 
@@ -496,7 +598,11 @@ async function start() {
         (d) =>
           `${d.start}–${d.end} avg: ` +
           (view === "gap"
-            ? eraAverage(d).toFixed(1) + "°C"
+            ? eraAverage(d).toFixed(1) +
+              "°C" +
+              (d.start === 1985
+                ? ` (${formatChange(longTerm[selectedState][measure])})`
+                : "")
             : formatChange(eraAverage(d))),
       );
     document.querySelector("#period-summary").textContent =
@@ -520,12 +626,20 @@ async function start() {
     if (view === "change") {
       upper = Math.ceil(d3.max(values, Math.abs));
       lower = -upper;
+      // A few extreme years (mostly Alaska) stretch the full range so far that
+      // most states look white. Color by the range that holds 98% of the
+      // values and clamp the rest to the darkest shade.
+      colorUpper = Math.ceil(d3.quantile(values.map(Math.abs).sort(d3.ascending), 0.98));
+      colorLower = -colorUpper;
       currentColor = d3
         .scaleDiverging(
           d3.piecewise(d3.interpolateLab, ["#79319c", "#f7f7f7", "#026025"]),
         )
-        .domain([lower, 0, upper]);
+        .domain([colorLower, 0, colorUpper])
+        .clamp(true);
     } else {
+      colorLower = lower;
+      colorUpper = upper;
       currentColor = d3
         .scaleSequential(d3.interpolateYlGnBu)
         .domain([lower, upper]);
@@ -561,7 +675,7 @@ async function start() {
     mapNote.textContent =
       "Click a state to see its history in “02 / Follow one state”. The color scale stays fixed across all years for this measure and display mode. Alaska and Hawaii appear as insets. " +
       (view === "change"
-        ? "Each 30-year period is compared with that state’s 1850–1879 average. Purple means below that average; green means above it."
+        ? "Each 30-year period is compared with that state’s 1850–1879 average. Purple means below that average; green means above it. Differences beyond the ends of the legend share the darkest shade."
         : "Darker color means a larger value, not faster warming.");
     yAxis.call(
       d3
@@ -574,6 +688,7 @@ async function start() {
       .attr("y2", y(0))
       .attr("opacity", view === "change" ? 1 : 0);
     drawLegend();
+    drawFindings();
     update();
   }
 
