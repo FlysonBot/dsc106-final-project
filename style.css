@@ -340,3 +340,47 @@ footer {
   stroke-width: 4px;
   stroke-linejoin: round;
 }
+
+/* Finding strip under the map and the state callouts drawn on it */
+.finding {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border-left: 4px solid #b5651d;
+  background: #fbf3ea;
+  color: #182f38;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.finding button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8a4b12;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.callouts {
+  pointer-events: none;
+}
+
+.callouts circle {
+  fill: #b5651d;
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.callouts text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #182f38;
+}
+
+.callouts .halo {
+  stroke: white;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}

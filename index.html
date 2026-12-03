@@ -12,7 +12,7 @@
   <body>
     <main>
       <header>
-        <p class="eyebrow">DSC 106 · INITIAL PROTOTYPE</p>
+        <p class="eyebrow">DSC 106 · FINAL PROJECT</p>
         <h1>Are the hottest and coldest months getting closer together?</h1>
         <p class="intro">
           Explore the temperature gap across 50 U.S. states from 1850 to 2014.
@@ -58,6 +58,7 @@
           aria-label="Map showing the annual temperature gap in each U.S. state"
         ></svg>
         <div id="legend" aria-label="Color legend"></div>
+        <p id="finding" class="finding" aria-live="polite"></p>
         <div class="controls">
           <button id="play" disabled>Play</button
           ><label for="year">Year</label><span>1850</span
@@ -116,7 +117,7 @@
       <section class="text-section">
         <h2>About the data</h2>
         <p>
-          This prototype uses the team's shared state_monthly_tas.csv for all 50
+          This project uses the team's shared state_monthly_tas.csv for all 50
           states. As documented in our proposal, the source is CMIP6 CanESM5,
           historical experiment, r1i1p1f1, Amon/tas, native grid, version
           v20190429 (1850–2014). Monthly temperatures were averaged within
@@ -144,41 +145,21 @@
           <a href="https://github.com/topojson/us-atlas">U.S. Atlas</a>
         </p>
       </section>
-      <section class="text-section" id="writeup">
-        <h2>Prototype progress</h2>
-        <h3>What have you done so far?</h3>
+      <!-- DEMO VIDEO: once the video is on YouTube, uncomment this section
+           and replace VIDEO_ID. The final submission needs the video linked
+           or embedded on this page.
+      <section class="text-section" id="video">
+        <h2>Demo video</h2>
         <p>
-          We connected our existing monthly temperature dataset to the webpage
-          and checked that every state-year has twelve months of data. We
-          calculated each annual gap by subtracting the coldest monthly mean
-          temperature from the hottest monthly mean temperature. We built a D3
-          map with a fixed color scale and a year slider that updates the state
-          colors. We added play and pause controls to move through the years.
-          Selecting a state updates a line chart and displays its hottest month,
-          coldest month, and gap for the selected year. Both graphs can show the
-          annual gap, the hottest month, or the coldest month, as actual values
-          or differences from each state's 1850–1879 average. The line chart
-          also compares two 30-year averages.
-        </p>
-        <h3>
-          What will be the most challenging part of your project to design, and
-          why?
-        </h3>
-        <p>
-          The most challenging part will be helping readers distinguish
-          long-term changes from year-to-year variation. A changing map can show
-          where gaps are large, but it does not directly show whether those gaps
-          are increasing or decreasing. We compare the first and last thirty
-          years and show changes in the hottest and coldest months separately.
-          This comparison needs clear labels because the size of a gap and the
-          change in a gap are different quantities. We also need to communicate
-          the limits of a single climate model without making the explanation
-          difficult to follow.
+          <a href="https://www.youtube.com/watch?v=VIDEO_ID"
+            >Watch our two-minute demo on YouTube</a
+          >
         </p>
       </section>
+      -->
       <footer>
         Flyson Lin · Krishang Khandelwal · Sungsan Rhie<br />DSC 106 Final
-        Project · Initial Prototype
+        Project · Fall 2026
       </footer>
     </main>
     <div id="tooltip" role="tooltip" hidden></div>
