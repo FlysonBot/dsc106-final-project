@@ -729,7 +729,7 @@ async function start() {
       if (year === 2014) {
         pause();
       }
-    }, 250);
+    }, 70); // about 10 seconds for all 136 periods
   });
 
   measureMenu.addEventListener("change", () => {
