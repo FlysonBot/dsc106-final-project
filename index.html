@@ -12,15 +12,11 @@
   <body>
     <main>
       <header>
-        <p class="eyebrow">DSC 106 · INITIAL PROTOTYPE</p>
+        <p class="eyebrow">DSC 106 · FINAL PROJECT</p>
         <h1>Are the hottest and coldest months getting closer together?</h1>
         <p class="intro">
           Explore the temperature gap across 50 U.S. states from 1850 to 2014.
           Does the gap change in the same way everywhere?
-        </p>
-        <p class="definition">
-          <strong>Annual gap</strong> = hottest monthly mean − coldest monthly
-          mean
         </p>
         <p class="note">
           CMIP6 CanESM5 historical simulation · Monthly state averages · Not
@@ -36,13 +32,36 @@
           </div>
           <output id="year-label" for="year">2014</output>
         </div>
-        <p>
-          Move the slider to change years. Select a state on the map or in the
-          menu to explore its history.
-        </p>
+        <p id="map-caption" class="map-caption" aria-live="polite"></p>
+        <div class="map-options">
+          <label for="measure">Show</label>
+          <select id="measure" disabled>
+            <option value="gap">Annual gap</option>
+            <option value="hot">Hottest month</option>
+            <option value="cold">Coldest month</option>
+          </select>
+          <fieldset class="view-toggle">
+            <legend>as</legend>
+            <label
+              ><input type="radio" name="view" value="gap" checked disabled />
+              Actual value</label
+            ><label
+              ><input type="radio" name="view" value="change" disabled />
+              Difference from 1850–1879 average</label
+            >
+          </fieldset>
+        </div>
+        <svg
+          id="map"
+          viewBox="0 0 960 600"
+          role="img"
+          aria-label="Map showing the annual temperature gap in each U.S. state"
+        ></svg>
+        <div id="legend" aria-label="Color legend"></div>
+        <p id="finding" class="finding" aria-live="polite"></p>
         <div class="controls">
-          <button id="play" disabled>Play</button><label for="year">Year</label
-          ><span>1850</span
+          <button id="play" disabled>Play</button
+          ><label for="year">Year</label><span>1850</span
           ><input
             id="year"
             type="range"
@@ -53,24 +72,6 @@
             disabled
           /><span>2014</span>
         </div>
-        <fieldset class="view-toggle">
-          <legend>Color states by</legend>
-          <label
-            ><input type="radio" name="view" value="gap" checked disabled />
-            Annual gap</label
-          >
-          <label
-            ><input type="radio" name="view" value="change" disabled />
-            Change since 1850–1879</label
-          >
-        </fieldset>
-        <svg
-          id="map"
-          viewBox="0 0 960 600"
-          role="img"
-          aria-label="Map showing the annual temperature gap in each U.S. state"
-        ></svg>
-        <div id="legend" aria-label="Color legend"></div>
         <p class="note" id="map-note">
           The color scale stays fixed across all years. Alaska and Hawaii appear
           as insets. Darker color means a larger gap, not faster warming.
@@ -85,11 +86,14 @@
             ><select id="state" disabled></select>
           </div>
         </div>
+        <p id="mode-note" class="mode-note" aria-live="polite"></p>
         <div class="stats">
           <div>Hottest month<strong id="hot">—</strong></div>
           <div>Coldest month<strong id="cold">—</strong></div>
           <div>Annual gap<strong id="gap">—</strong></div>
-          <div>Change since 1850–1879<strong id="gap-change">—</strong></div>
+          <div>
+            Gap minus 1850–1879 average<strong id="gap-change">—</strong>
+          </div>
         </div>
         <p id="detail-note"></p>
         <svg
@@ -98,47 +102,22 @@
           role="img"
           aria-label="Selected state's annual temperature gap from 1850 to 2014"
         ></svg>
-        <p class="note">
-          Each point is one year's gap; the line is not smoothed. Year-to-year
-          variation is not the same as a long-term trend. The shaded bands
-          mark the first and last 30 years, with the average gap in each.
+        <p class="trend-key">
+          <span class="line-key"></span> Orange horizontal lines: 30-year
+          averages for 1850–1879 and 1985–2014.
         </p>
-      </section>
-      <section class="panel" aria-labelledby="change-title">
-        <p class="eyebrow">03 / COMPARE THEN AND NOW</p>
-        <div class="section-top">
-          <h2 id="change-title">Did the gap shrink?</h2>
-          <div id="measure" class="toggle" role="group" aria-label="Measure">
-            <button value="gap" aria-pressed="true" disabled>Gap</button
-            ><button value="hot" aria-pressed="false" disabled>
-              Hottest month</button
-            ><button value="cold" aria-pressed="false" disabled>
-              Coldest month
-            </button>
-          </div>
-        </div>
-        <p>
-          Each bar is the 1985–2014 average minus the 1850–1879 average for one
-          state. Switch the measure to see whether the hottest or the coldest
-          month moved more. Select a row to follow that state in the charts
-          above.
-        </p>
-        <p id="change-summary" class="summary"></p>
-        <svg
-          id="change"
-          role="img"
-          aria-label="Bar chart of the change in each state between 1850 to 1879 and 1985 to 2014"
-        ></svg>
+        <p id="period-summary" class="summary"></p>
         <p class="note">
-          States stay in the same order (by change in the gap) for all three
-          measures. These are averages from one model run, so small differences
-          between states may not be meaningful.
+          This chart follows the measure and view chosen above the map.
+          Shaded bands mark those two periods. The dark marker marks the
+          selected year. Each point represents one year; the line is not
+          smoothed. Year-to-year variation is not the same as a long-term trend.
         </p>
       </section>
       <section class="text-section">
         <h2>About the data</h2>
         <p>
-          This prototype uses the team's shared state_monthly_tas.csv for all 50
+          This project uses the team's shared state_monthly_tas.csv for all 50
           states. As documented in our proposal, the source is CMIP6 CanESM5,
           historical experiment, r1i1p1f1, Amon/tas, native grid, version
           v20190429 (1850–2014). Monthly temperatures were averaged within
@@ -166,41 +145,21 @@
           <a href="https://github.com/topojson/us-atlas">U.S. Atlas</a>
         </p>
       </section>
-      <section class="text-section" id="writeup">
-        <h2>Prototype progress</h2>
-        <h3>What have you done so far?</h3>
+      <!-- DEMO VIDEO: once the video is on YouTube, uncomment this section
+           and replace VIDEO_ID. The final submission needs the video linked
+           or embedded on this page.
+      <section class="text-section" id="video">
+        <h2>Demo video</h2>
         <p>
-          We connected our existing monthly temperature dataset to the webpage
-          and checked that every state-year has twelve months of data. We
-          calculated each annual gap by subtracting the coldest monthly mean
-          temperature from the hottest monthly mean temperature. We built a D3
-          map with a fixed color scale and a year slider that updates the state
-          colors. We added play and pause controls to move through the years.
-          Selecting a state updates a line chart and displays its hottest month,
-          coldest month, and gap for the selected year. We also added a bar
-          chart that compares each state's 1985–2014 average with its
-          1850–1879 average, with a toggle for the gap, the hottest month, and
-          the coldest month.
-        </p>
-        <h3>
-          What will be the most challenging part of your project to design, and
-          why?
-        </h3>
-        <p>
-          The most challenging part will be helping readers distinguish
-          long-term changes from year-to-year variation. A changing map can show
-          where gaps are large, but it does not directly show whether those gaps
-          are increasing or decreasing. We plan to compare the first and last
-          thirty years and show changes in the hottest and coldest months
-          separately. This comparison will need clear labels because the size of
-          a gap and the change in a gap are different quantities. We also need
-          to communicate the limits of a single climate model without making the
-          explanation difficult to follow.
+          <a href="https://www.youtube.com/watch?v=VIDEO_ID"
+            >Watch our two-minute demo on YouTube</a
+          >
         </p>
       </section>
+      -->
       <footer>
         Flyson Lin · Krishang Khandelwal · Sungsan Rhie<br />DSC 106 Final
-        Project · Initial Prototype
+        Project · Fall 2026
       </footer>
     </main>
     <div id="tooltip" role="tooltip" hidden></div>

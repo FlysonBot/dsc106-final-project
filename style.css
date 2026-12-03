@@ -3,7 +3,7 @@
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
-    'Segoe UI',
+    "Segoe UI",
     sans-serif;
   color: #1c343d;
   background: #f4f6f3;
@@ -63,14 +63,6 @@ p {
   margin: 0;
 }
 
-.definition {
-  display: inline-block;
-  background: #e3eeea;
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin: 0;
-}
-
 .note {
   font-size: 13px;
   color: #576970;
@@ -106,31 +98,67 @@ p {
   margin: 18px 0;
 }
 
-input[type='range'] {
+input[type="range"] {
   flex: 1;
   min-width: 60px;
   accent-color: #236a66;
 }
 
-.view-toggle {
+/* "Show [measure] as (Actual value | Difference)" row above the map */
+.map-options {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.view-toggle {
+  display: flex;
+  align-items: center;
   border: 0;
   padding: 0;
-  margin: 0 0 12px;
-  font-size: 14px;
+  margin: 0;
 }
 
 .view-toggle legend {
   float: left;
   padding: 0;
-  color: #53666c;
+  margin-right: 10px;
+}
+
+/* Radio buttons drawn as a two-part toggle with the same height as the menu */
+.view-toggle label {
+  padding: 9px 13px;
+  border: 1px solid #a7bcb5;
+  background: white;
+  cursor: pointer;
+}
+
+.view-toggle label:first-of-type {
+  border-radius: 6px 0 0 6px;
+}
+
+.view-toggle label:last-of-type {
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.view-toggle label:has(input:checked) {
+  background: #236a66;
+  border-color: #236a66;
+  color: white;
+}
+
+.view-toggle label:has(input:focus-visible) {
+  outline: 3px solid #c88b26;
+  outline-offset: 2px;
 }
 
 .view-toggle input {
-  accent-color: #236a66;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 button,
@@ -199,104 +227,6 @@ svg {
   font-size: 23px;
   margin-top: 8px;
   color: #1c343d;
-}
-
-/* ---------- Section 03: then and now ---------- */
-.toggle {
-  display: flex;
-}
-
-.toggle button {
-  min-width: 0;
-  border-radius: 0;
-  margin-left: -1px;
-  background: white;
-  color: #1c343d;
-}
-
-.toggle button:first-child {
-  border-radius: 6px 0 0 6px;
-  margin-left: 0;
-}
-
-.toggle button:last-child {
-  border-radius: 0 6px 6px 0;
-}
-
-.toggle button[aria-pressed='true'] {
-  background: #236a66;
-  color: white;
-}
-
-.summary {
-  font-weight: 650;
-}
-
-.change-grid path {
-  display: none;
-}
-
-.change-grid line {
-  stroke: #e3e9e5;
-}
-
-.change-grid text {
-  font-size: 11px;
-  fill: #53666c;
-}
-
-.change-row {
-  cursor: pointer;
-}
-
-.change-hit {
-  fill: transparent;
-}
-
-.change-row:hover .change-hit,
-.change-row.selected .change-hit {
-  fill: #eef3f1;
-}
-
-.change-name {
-  font-size: 11px;
-  fill: #53666c;
-}
-
-.change-row.selected .change-name {
-  font-weight: 700;
-  fill: #1c343d;
-}
-
-.change-bar {
-  fill: #b16b29;
-}
-
-.change-bar.less {
-  fill: #236a66;
-}
-
-/* Gap bars use the same green (wider) and purple (narrower) as the map */
-.change-bar.gap-measure {
-  fill: #427d4c;
-}
-
-.change-bar.gap-measure.less {
-  fill: #9459ae;
-}
-
-.change-row.selected .change-bar {
-  stroke: #172e38;
-  stroke-width: 1.5;
-}
-
-.change-zero {
-  stroke: #1c343d;
-}
-
-.change-direction {
-  font-size: 12px;
-  fill: #53666c;
 }
 
 .era-band {
@@ -373,8 +303,84 @@ footer {
     gap: 7px;
     font-size: 12px;
   }
-  .toggle button {
-    padding: 7px 8px;
-    font-size: 13px;
-  }
+}
+
+/* Sentence under the map title saying exactly what the map shows */
+.map-caption {
+  font-size: 17px;
+  line-height: 1.5;
+  color: #3d545c;
+  margin: -4px 0 18px;
+  max-width: 760px;
+}
+
+.mode-note {
+  background: #e3eeea;
+  border-left: 4px solid #236a66;
+  padding: 14px 16px;
+  font-size: 15px;
+}
+.trend-key {
+  color: #8a5220;
+  font-size: 14px;
+}
+.line-key {
+  display: inline-block;
+  width: 28px;
+  border-top: 3px solid #b16b29;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.summary {
+  font-weight: 650;
+}
+.era-label {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Finding strip under the map and the state callouts drawn on it */
+.finding {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border-left: 4px solid #b5651d;
+  background: #fbf3ea;
+  color: #182f38;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.finding button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8a4b12;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.callouts {
+  pointer-events: none;
+}
+
+.callouts circle {
+  fill: #b5651d;
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.callouts text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #182f38;
+}
+
+.callouts .halo {
+  stroke: white;
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
