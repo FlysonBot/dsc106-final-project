@@ -3,34 +3,168 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The gap between hot and cold months</title>
+    <title>Summer, Winter and the Gap Between Them</title>
     <link rel="stylesheet" href="style.css" />
     <script defer src="vendor/d3.min.js"></script>
     <script defer src="vendor/topojson-client.min.js"></script>
+    <script defer src="data.js"></script>
+    <script defer src="story.js"></script>
     <script defer src="main.js"></script>
   </head>
   <body>
     <main>
       <header>
-        <p class="eyebrow">DSC 106 · INITIAL PROTOTYPE</p>
-        <h1>Are the hottest and coldest months getting closer together?</h1>
-        <p class="intro">
-          Explore the temperature gap across 50 U.S. states from 1850 to 2014.
-          Does the gap change in the same way everywhere?
+        <p class="eyebrow">DSC 106 FINAL PROJECT</p>
+        <h1>The U.S. warmed. So why did summer and winter drift further apart?</h1>
+        <p class="lede">
+          A leading climate model simulated U.S. temperatures from 1850 to 2014.
+          In that simulation, every state got warmer on average. You might
+          expect warmer winters to close the distance to summer. In most states,
+          the opposite happened.
         </p>
         <p class="note">
-          CMIP6 CanESM5 historical simulation · Monthly state averages · Not
-          observed weather or daily temperature extremes
+          Data: one run of the CanESM5 climate model (CMIP6 historical
+          simulation), with monthly temperatures averaged over each state. These
+          are modeled values, not thermometer records. Each map shows a 30-year
+          average.
         </p>
       </header>
       <p id="status" role="status">Loading temperature data…</p>
+
+      <!-- ---------- Scroll-driven story (story.js) ---------- -->
+      <section class="scrolly" aria-label="Story">
+        <div class="graphic">
+          <div class="graphic-inner">
+            <div class="map-head">
+              <p class="story-map-title" id="story-map-title"></p>
+              <span class="story-map-window" id="story-map-window"></span>
+            </div>
+            <p class="story-caption" id="story-map-caption"></p>
+            <p class="story-count" id="story-map-count"></p>
+            <svg id="story-map" viewBox="0 0 960 560" role="img" aria-label="Map of U.S. states for the current story step"></svg>
+            <svg id="story-legend" viewBox="0 0 520 50"></svg>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step step-intro" data-step="gap">
+            <div class="card">
+              <h2>Every place has a gap</h2>
+              <p>
+                Average a state's temperature over each month of the year. The
+                gap between its warmest month and its coldest month is its
+                <strong>annual gap</strong>.
+              </p>
+              <p>
+                Geography decides how big it is. Inland, far from the ocean,
+                <span class="num">Minnesota</span> swings
+                <span class="num">40.2°C (72.3°F)</span> between summer and winter
+                (1985–2014 average). Surrounded by ocean,
+                <span class="num">Hawaii</span> barely moves, at
+                <span class="num">2.5°C (4.5°F)</span>.
+              </p>
+            </div>
+          </div>
+          <div class="step" data-step="expect">
+            <div class="card">
+              <h2>Warming should shrink it… right?</h2>
+              <p>
+                Between the first 30 years of the simulation (1850–1879) and the
+                last 30 (1985–2014), every state's average temperature rose,
+                typically by <span class="num">0.8°C (1.5°F)</span>.
+              </p>
+              <p>
+                If winters warmed more than summers, the gap would shrink. Let's
+                compare each state with its own 1850–1879 gap.
+              </p>
+            </div>
+          </div>
+          <div class="step" data-step="widen">
+            <div class="card">
+              <h2>Instead, the gap widened in 42 states</h2>
+              <p>
+                The map now steps through 30-year periods, from 1850–1879 to
+                1985–2014. It starts white because 1850–1879 is the starting
+                point, so nothing has changed yet.
+              </p>
+              <p>
+                By the end, <span class="num up">42 states are green</span>: their
+                gap grew. Montana's grew the most, by
+                <span class="num">2.8°C (5.0°F)</span>. Only
+                <span class="num down">8 are purple</span>.
+              </p>
+              <p><button class="replay" data-replay>↻ Replay</button></p>
+            </div>
+          </div>
+          <div class="step" data-step="hot">
+            <div class="card">
+              <h2>Summers warmed everywhere</h2>
+              <p>
+                Now the map shows only the <strong>hottest month</strong>.
+                Compared with 1850–1879, it warmed in
+                <span class="num up">all 50 states</span>, by
+                <span class="num">0.5</span> to
+                <span class="num">2.0°C (0.8 to 3.7°F)</span>.
+              </p>
+              <p>
+                That pushes the top of the gap up. But it only explains a wider
+                gap if winter didn't keep pace.
+              </p>
+            </div>
+          </div>
+          <div class="step" data-step="cold">
+            <div class="card">
+              <h2>Winters mostly didn't keep up</h2>
+              <p>
+                Here is the <strong>coldest month</strong>. It warmed in only
+                <span class="num up">20 states</span>. In the other
+                <span class="num down">30</span>, it got <em>colder</em>.
+              </p>
+              <p>
+                The biggest winter cooling was in the interior, in
+                <span class="num">Missouri (−1.9°C, −3.4°F)</span>,
+                <span class="num">North Dakota</span> and
+                <span class="num">Illinois</span>, the same region where the gap
+                widened most. Hotter summers and colder winters at the same time
+                stretch the year from both ends.
+              </p>
+            </div>
+          </div>
+          <div class="step" data-step="exception">
+            <div class="card">
+              <h2>The exceptions: Alaska and the Northeast</h2>
+              <p>
+                The 8 states where the gap narrowed are
+                <span class="num">Alaska</span> and 7 states in the Northeast.
+                Their winters warmed faster than their summers.
+              </p>
+              <p>
+                Alaska stands out. Its coldest month warmed by
+                <span class="num up">5.2°C (9.3°F)</span>, almost five times as
+                much as its hottest month (1.1°C, 1.9°F). So its gap shrank by
+                <span class="num down">4.1°C (7.4°F)</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Explore on your own (main.js) ---------- -->
+      <section class="explore-intro">
+        <p class="eyebrow">EXPLORE ON YOUR OWN</p>
+        <h2>Find your state</h2>
+        <p>
+          The map below has every view from the story. Switch between the
+          annual gap, the hottest month and the coldest month, and move through
+          the 30-year periods. Click a state to follow its history.
+        </p>
+      </section>
       <section class="panel" aria-labelledby="map-title">
         <div class="section-top">
           <div>
             <p class="eyebrow">01 / EXPLORE THE STATES</p>
             <h2 id="map-title">Annual temperature gap</h2>
           </div>
-          <output id="year-label" for="year">2014</output>
+          <output id="year-label" for="year">1985–2014</output>
         </div>
         <p id="map-caption" class="map-caption" aria-live="polite"></p>
         <div class="map-options">
@@ -60,16 +194,16 @@
         <div id="legend" aria-label="Color legend"></div>
         <div class="controls">
           <button id="play" disabled>Play</button
-          ><label for="year">Year</label><span>1850</span
+          ><label for="year">30-year period</label><span>1850–1879</span
           ><input
             id="year"
             type="range"
-            min="1850"
+            min="1879"
             max="2014"
             value="2014"
             step="1"
             disabled
-          /><span>2014</span>
+          /><span>1985–2014</span>
         </div>
         <p class="note" id="map-note">
           The color scale stays fixed across all years. Alaska and Hawaii appear
@@ -85,6 +219,7 @@
             ><select id="state" disabled></select>
           </div>
         </div>
+        <p id="you-text" class="you" aria-live="polite"></p>
         <p id="mode-note" class="mode-note" aria-live="polite"></p>
         <div class="stats">
           <div>Hottest month<strong id="hot">—</strong></div>
@@ -107,29 +242,58 @@
         </p>
         <p id="period-summary" class="summary"></p>
         <p class="note">
-          This chart follows the measure and view chosen above the map.
-          Shaded bands mark those two periods. The dark marker marks the
-          selected year. Each point represents one year; the line is not
-          smoothed. Year-to-year variation is not the same as a long-term trend.
+          This chart follows the measure and view chosen above the map. The
+          stat cards show averages over the selected 30-year period, with the
+          month that was hottest or coldest most often. Faint line: single
+          years. Bold line: 30-year averages, the same values the map shows.
+          Single years swing by several degrees, which is why the map uses
+          30-year averages.
         </p>
       </section>
-      <section class="text-section">
-        <h2>About the data</h2>
+
+      <!-- ---------- Ending ---------- -->
+      <section class="takeaway">
+        <p class="eyebrow">TAKEAWAY</p>
+        <h2>"Warmer" is not one number</h2>
         <p>
-          This prototype uses the team's shared state_monthly_tas.csv for all 50
-          states. As documented in our proposal, the source is CMIP6 CanESM5,
-          historical experiment, r1i1p1f1, Amon/tas, native grid, version
-          v20190429 (1850–2014). Monthly temperatures were averaged within
-          states using grid-cell overlap with 2024 U.S. Census state boundaries.
-          The model's coarse resolution limits local detail, especially for
-          small and island states.
+          In this model, the whole country warmed, yet most states ended up with
+          a <em>bigger</em> swing between summer and winter, because summers
+          warmed while many winters cooled. Where winter warmed fastest, in
+          Alaska and the Northeast, the gap narrowed instead.
         </p>
         <p>
-          For each state and year, we take the maximum and minimum of twelve
-          monthly mean temperatures and subtract them. The hottest and coldest
-          months can differ across states and years. A smaller gap alone does
-          not tell us whether the hottest month cooled or the coldest month
-          warmed.
+          Which season warms changes what a place's year feels like. A single
+          average temperature hides that.
+        </p>
+        <p class="note">
+          This is one simulation from one model. Observed records and other
+          models can differ, especially for small states that the model's coarse
+          grid covers with only a few cells.
+        </p>
+      </section>
+
+      <!-- Demo video: paste the YouTube embed here and remove "hidden" -->
+      <section class="text-section" id="video" hidden>
+        <p class="eyebrow">DEMO VIDEO</p>
+      </section>
+
+      <section class="text-section">
+        <p class="eyebrow">METHODS AND SOURCES</p>
+        <p>
+          The data is one run (r1i1p1f1) of the CanESM5 climate model's
+          historical simulation from CMIP6: monthly near-surface air
+          temperature, 1850–2014. We averaged it over each of the 50 states,
+          weighting each model grid cell by how much of it overlaps the state
+          (2024 U.S. Census Bureau boundaries). The model's grid cells are about
+          2.8° wide, so small states and islands are covered by only a few
+          cells.
+        </p>
+        <p>
+          For each state and year, we take the warmest and coldest of the twelve
+          monthly averages. The annual gap is the difference between them. The
+          maps use 30-year averages because single years vary by several
+          degrees. A "change" always compares a state with its own 1850–1879
+          average.
         </p>
         <p>
           <a
@@ -137,48 +301,14 @@
             >CMIP6 source folder</a
           >
           ·
-          <a href="data/state_monthly_tas.csv" download
-            >Download the team's CSV</a
-          >
-          · Map geometry:
+          <a href="data/state_monthly_tas.csv" download>Data file (CSV)</a>
+          · Map shapes:
           <a href="https://github.com/topojson/us-atlas">U.S. Atlas</a>
-        </p>
-      </section>
-      <section class="text-section" id="writeup">
-        <h2>Prototype progress</h2>
-        <h3>What have you done so far?</h3>
-        <p>
-          We connected our existing monthly temperature dataset to the webpage
-          and checked that every state-year has twelve months of data. We
-          calculated each annual gap by subtracting the coldest monthly mean
-          temperature from the hottest monthly mean temperature. We built a D3
-          map with a fixed color scale and a year slider that updates the state
-          colors. We added play and pause controls to move through the years.
-          Selecting a state updates a line chart and displays its hottest month,
-          coldest month, and gap for the selected year. Both graphs can show the
-          annual gap, the hottest month, or the coldest month, as actual values
-          or differences from each state's 1850–1879 average. The line chart
-          also compares two 30-year averages.
-        </p>
-        <h3>
-          What will be the most challenging part of your project to design, and
-          why?
-        </h3>
-        <p>
-          The most challenging part will be helping readers distinguish
-          long-term changes from year-to-year variation. A changing map can show
-          where gaps are large, but it does not directly show whether those gaps
-          are increasing or decreasing. We compare the first and last thirty
-          years and show changes in the hottest and coldest months separately.
-          This comparison needs clear labels because the size of a gap and the
-          change in a gap are different quantities. We also need to communicate
-          the limits of a single climate model without making the explanation
-          difficult to follow.
         </p>
       </section>
       <footer>
         Flyson Lin · Krishang Khandelwal · Sungsan Rhie<br />DSC 106 Final
-        Project · Initial Prototype
+        Project
       </footer>
     </main>
     <div id="tooltip" role="tooltip" hidden></div>

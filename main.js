@@ -32,19 +32,32 @@ const labels = {
   cold: "Coldest month",
 };
 
+// The map and line chart show 30-year averages. "year" is the last year of that period.
+const WINDOW = 30;
+const FIRST_END = 1850 + WINDOW - 1; // 1879, the first full 30-year period
+
+function period(end) {
+  return `${end - WINDOW + 1}–${end}`;
+}
+
 // One sentence under the map controls saying exactly what the map shows
 function mapCaption(year) {
   if (view === "gap") {
     if (measure === "gap") {
-      return `Each state's annual gap in ${year}, calculated as the mean temperature of its hottest month minus the mean temperature of its coldest month.`;
+      return `Each state's average annual gap over ${period(year)}, calculated as the mean temperature of its hottest month minus the mean temperature of its coldest month.`;
     }
-    return `The mean temperature of each state's ${measure === "hot" ? "hottest" : "coldest"} month in ${year}.`;
+    return `The average temperature of each state's ${measure === "hot" ? "hottest" : "coldest"} month over ${period(year)}.`;
   }
   if (measure === "gap") {
-    return `How much each state's annual gap in ${year} differs from its average gap in 1850–1879. Green means a wider gap than that average, purple a narrower one.`;
+    return `How much each state's average gap over ${period(year)} differs from its average gap over 1850–1879. Green means a wider gap than that average, purple a narrower one.`;
   }
   const which = measure === "hot" ? "hottest" : "coldest";
-  return `How much warmer or cooler each state's ${which} month was in ${year} than its average ${which} month in 1850–1879.`;
+  return `How much warmer or cooler each state's ${which} month was over ${period(year)} than over 1850–1879.`;
+}
+
+function bothUnits(change) {
+  const c = Math.abs(change);
+  return `${c.toFixed(1)}°C (${(c * 1.8).toFixed(1)}°F)`;
 }
 
 function formatChange(change) {
@@ -53,17 +66,7 @@ function formatChange(change) {
 }
 
 async function start() {
-  const rows = await d3.csv("data/state_monthly_tas.csv", function (row) {
-    return {
-      name: row.state,
-      state: row.abbr,
-      year: Number(row.year),
-      month: Number(row.month),
-      temp: Number(row.temp_c),
-    };
-  });
-
-  const geography = await d3.json("states-10m.json");
+  const [rows, geography] = await dataReady;
   const abbreviations = {};
   const annual = {};
 
@@ -112,10 +115,27 @@ async function start() {
     }
   }
 
+  // Value shown on the map: the 30-year average ending in currentYear
   function displayedValue(state, currentYear) {
+    const actual = average(state, measure, currentYear - WINDOW + 1, currentYear);
+    return view === "change" ? actual - baselines[state][measure] : actual;
+  }
+
+  // One single year, used for the faint line in the state chart
+  function singleYearValue(state, currentYear) {
     const summary = annual[state][currentYear];
     const actual = measure === "gap" ? summary.gap : summary[measure].temp;
     return view === "change" ? actual - baselines[state][measure] : actual;
+  }
+
+  // The month that was hottest (or coldest) most often during the period
+  function usualMonth(state, key, end) {
+    const counts = d3.rollup(
+      d3.range(end - WINDOW + 1, end + 1),
+      (v) => v.length,
+      (y) => annual[state][y][key].month,
+    );
+    return months[d3.greatest(counts, (d) => d[1])[0] - 1];
   }
 
   let lower;
@@ -154,14 +174,14 @@ async function start() {
       update();
     })
     .on("mousemove", (event, d) => {
-      const value = annual[abbreviations[d.properties.name]][year];
       tooltip.hidden = false;
       const state = abbreviations[d.properties.name];
+      const start = year - WINDOW + 1;
       tooltip.innerHTML =
-        `<strong>${d.properties.name} · ${year}</strong>` +
-        `<br>Hottest month: ${months[value.hot.month - 1]} · ${value.hot.temp.toFixed(1)}°C` +
-        `<br>Coldest month: ${months[value.cold.month - 1]} · ${value.cold.temp.toFixed(1)}°C` +
-        `<br>Annual gap: ${value.gap.toFixed(1)}°C` +
+        `<strong>${d.properties.name} · ${period(year)} average</strong>` +
+        `<br>Hottest month (usually ${usualMonth(state, "hot", year)}): ${average(state, "hot", start, year).toFixed(1)}°C` +
+        `<br>Coldest month (usually ${usualMonth(state, "cold", year)}): ${average(state, "cold", start, year).toFixed(1)}°C` +
+        `<br>Annual gap: ${average(state, "gap", start, year).toFixed(1)}°C` +
         `<br>${labels[measure]} · 1850–1879 average: ${baselines[state][measure].toFixed(1)}°C` +
         `<br>Shown on map: ${view === "change" ? formatChange(displayedValue(state, year)) + " relative to that average" : displayedValue(state, year).toFixed(1) + "°C"}`;
       let left = event.clientX + 14;
@@ -354,11 +374,24 @@ async function start() {
     .attr("x", (d) => (x(d.start) + x(d.end)) / 2)
     .attr("text-anchor", "middle");
 
+  const periodBand = chart
+    .append("rect")
+    .attr("y", 20)
+    .attr("height", 245)
+    .attr("fill", "#236a66")
+    .attr("opacity", 0.1);
+
+  const yearLine = chart
+    .append("path")
+    .attr("fill", "none")
+    .attr("stroke", "#b9c4c7")
+    .attr("stroke-width", 1);
+
   const line = chart
     .append("path")
     .attr("fill", "none")
     .attr("stroke", "#236a66")
-    .attr("stroke-width", 2);
+    .attr("stroke-width", 3);
 
   const cursor = chart
     .append("line")
@@ -376,7 +409,7 @@ async function start() {
 
   function update() {
     tooltip.hidden = true;
-    document.querySelector("#year-label").textContent = year;
+    document.querySelector("#year-label").textContent = period(year);
     document.querySelector("#map-caption").textContent = mapCaption(year);
     slider.value = year;
     shapes
@@ -388,18 +421,33 @@ async function start() {
         (d) => abbreviations[d.properties.name] === selectedState,
       );
 
-    const value = annual[selectedState][year];
     const name = menu.selectedOptions[0].textContent;
+    const start = year - WINDOW + 1;
+    const periodGap = average(selectedState, "gap", start, year);
     document.querySelector("#hot").textContent =
-      `${months[value.hot.month - 1]} · ${value.hot.temp.toFixed(1)}°C`;
+      `${usualMonth(selectedState, "hot", year)} · ${average(selectedState, "hot", start, year).toFixed(1)}°C`;
     document.querySelector("#cold").textContent =
-      `${months[value.cold.month - 1]} · ${value.cold.temp.toFixed(1)}°C`;
-    document.querySelector("#gap").textContent = value.gap.toFixed(1) + "°C";
+      `${usualMonth(selectedState, "cold", year)} · ${average(selectedState, "cold", start, year).toFixed(1)}°C`;
+    document.querySelector("#gap").textContent = periodGap.toFixed(1) + "°C";
     document.querySelector("#gap-change").textContent = formatChange(
-      value.gap - baselines[selectedState].gap,
+      periodGap - baselines[selectedState].gap,
     );
     document.querySelector("#detail-note").textContent =
-      `${name} · ${year}. The dark marker shows the selected year.`;
+      `${name} · ${period(year)}. The shaded band shows the selected 30-year period.`;
+
+    // Personal summary: first 30 years compared with last 30 years, whatever the controls show
+    const gapChange = average(selectedState, "gap", 1985, 2014) - baselines[selectedState].gap;
+    const hotChange = average(selectedState, "hot", 1985, 2014) - baselines[selectedState].hot;
+    const coldChange = average(selectedState, "cold", 1985, 2014) - baselines[selectedState].cold;
+    document.querySelector("#you-text").innerHTML =
+      `From 1850–1879 to 1985–2014, ${name}'s gap ` +
+      (gapChange >= 0
+        ? `<span class="up num">widened by ${bothUnits(gapChange)}</span>, like 41 other states. `
+        : `<span class="down num">narrowed by ${bothUnits(gapChange)}</span>, one of only 8 states where it narrowed. `) +
+      `Its hottest month warmed by <span class="num">${bothUnits(hotChange)}</span>, and its coldest month ` +
+      (coldChange >= 0
+        ? `warmed by <span class="num">${bothUnits(coldChange)}</span>.`
+        : `<em>cooled</em> by <span class="num">${bothUnits(coldChange)}</span>.`);
     const title = `${name}: ${labels[measure].toLowerCase()}${view === "change" ? " — difference from baseline" : " over time"}`;
     document.querySelector("#detail-title").textContent = title;
     document
@@ -409,13 +457,20 @@ async function start() {
       view === "change"
         ? `${labels[measure]} minus ${name}'s 1850–1879 average (${baselines[selectedState][measure].toFixed(1)}°C). Zero means equal to that average, not zero temperature or gap. The first 30-year mean is zero by definition; individual years can be above or below zero.`
         : `Showing actual ${labels[measure].toLowerCase()} values (°C), matching the map. Hottest and coldest refer to monthly means, not daily extremes.`;
+    const singleYears = [];
     const history = [];
 
     for (let chartYear = 1850; chartYear <= 2014; chartYear++) {
-      history.push({
+      singleYears.push({
         year: chartYear,
-        value: displayedValue(selectedState, chartYear),
+        value: singleYearValue(selectedState, chartYear),
       });
+      if (chartYear >= FIRST_END) {
+        history.push({
+          year: chartYear,
+          value: displayedValue(selectedState, chartYear),
+        });
+      }
     }
 
     const drawLine = d3
@@ -423,7 +478,9 @@ async function start() {
       .x((d) => x(d.year))
       .y((d) => y(d.value));
 
+    yearLine.attr("d", drawLine(singleYears));
     line.attr("d", drawLine(history));
+    periodBand.attr("x", x(start)).attr("width", x(year) - x(start));
 
     const eraAverage = (d) =>
       average(selectedState, measure, d.start, d.end) -
@@ -454,7 +511,7 @@ async function start() {
 
     const values = [];
     for (const state in annual) {
-      for (let currentYear = 1850; currentYear <= 2014; currentYear++) {
+      for (let currentYear = FIRST_END; currentYear <= 2014; currentYear++) {
         values.push(displayedValue(state, currentYear));
       }
     }
@@ -473,7 +530,22 @@ async function start() {
         .scaleSequential(d3.interpolateYlGnBu)
         .domain([lower, upper]);
     }
-    y.domain([lower, upper]);
+    // The state chart also draws single years, which swing much further than 30-year averages
+    const yearValues = [];
+    for (const state in annual) {
+      for (let currentYear = 1850; currentYear <= 2014; currentYear++) {
+        yearValues.push(singleYearValue(state, currentYear));
+      }
+    }
+    if (view === "change") {
+      const yearLimit = Math.ceil(d3.max(yearValues, Math.abs) / 5) * 5;
+      y.domain([-yearLimit, yearLimit]);
+    } else {
+      y.domain([
+        Math.min(lower, Math.floor(d3.min(yearValues) / 5) * 5),
+        Math.max(upper, Math.ceil(d3.max(yearValues) / 5) * 5),
+      ]);
+    }
     yLabel.text(
       view === "change"
         ? "Difference from 1850–1879 average (°C)"
@@ -489,7 +561,7 @@ async function start() {
     mapNote.textContent =
       "Click a state to see its history in “02 / Follow one state”. The color scale stays fixed across all years for this measure and display mode. Alaska and Hawaii appear as insets. " +
       (view === "change"
-        ? "Each year is compared with that state’s 1850–1879 average. Purple means below that average; green means above it. The full 1850–2014 timeline is still shown."
+        ? "Each 30-year period is compared with that state’s 1850–1879 average. Purple means below that average; green means above it."
         : "Darker color means a larger value, not faster warming.");
     yAxis.call(
       d3
@@ -532,7 +604,7 @@ async function start() {
       return;
     }
     if (year === 2014) {
-      year = 1850;
+      year = FIRST_END;
       update();
     }
     playButton.textContent = "Pause";
@@ -564,6 +636,6 @@ async function start() {
 
 start().catch((error) => {
   document.querySelector("#status").textContent =
-    "Could not load the visualization. Open this folder in VS Code and use Live Server. Keep the data folder, map JSON, and vendor folder together.";
+    "Could not load the data. Please reload the page.";
   console.error(error);
 });
